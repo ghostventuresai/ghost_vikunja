@@ -4,6 +4,7 @@ import pinia from './pinia'
 import router from './router'
 import App from './App.vue'
 import {error, success} from './message'
+import {resolveInitialApiUrl} from '@/helpers/apiUrl'
 
 // Notifications
 import Notifications from '@kyvg/vue3-notification'
@@ -24,18 +25,7 @@ declare global {
 	}
 }
 
-// Check if we have an api url in local storage and use it if the bundled
-// frontend did not provide one. This prevents stale values from another host
-// from overriding the same-origin default and causing CORS failures.
-const apiUrlFromStorage = localStorage.getItem('API_URL')
-if (apiUrlFromStorage !== null && window.API_URL === '') {
-	window.API_URL = apiUrlFromStorage
-}
-
-// Make sure the api url does not contain a / at the end
-if (window.API_URL.endsWith('/')) {
-	window.API_URL = window.API_URL.slice(0, -1)
-}
+window.API_URL = resolveInitialApiUrl(window.API_URL, localStorage.getItem('API_URL'))
 
 // directives
 import focus from '@/directives/focus'
