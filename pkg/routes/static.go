@@ -108,12 +108,10 @@ func serveIndexFile(c *echo.Context, assetFs http.FileSystem) (err error) {
 
 		scriptConfigString = strings.ReplaceAll(buf.String(), `<div id="app"></div>`, `<div id="app"></div>`+scriptConfig)
 
-		publicURL := config.ServicePublicURL.GetString()
-		if publicURL == "" {
-			publicURL = "/"
+		frontendAPIURL := strings.TrimRight(config.ServiceFrontendAPIURL.GetString(), "/")
+		if frontendAPIURL != "" {
+			scriptConfigString = strings.ReplaceAll(scriptConfigString, "'/api/v1'", "'"+frontendAPIURL+"'")
 		}
-
-		scriptConfigString = strings.ReplaceAll(scriptConfigString, "'/api/v1'", "'"+publicURL+"api/v1'")
 	}
 
 	reader := strings.NewReader(scriptConfigString)
